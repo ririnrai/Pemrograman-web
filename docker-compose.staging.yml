@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: staging_user
+      POSTGRES_PASSWORD: staging_password
+      POSTGRES_DB: webapp_staging
+    volumes:
+      - pgdata_staging:/var/lib/postgresql/data
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_ENV=staging
+      - PORT=8080
+      - DB_HOST=db
+      - DB_USER=staging_user
+      - DB_PASSWORD=staging_password
+      - DB_NAME=webapp_staging
+    depends_on:
+      - db
+
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata_staging:
